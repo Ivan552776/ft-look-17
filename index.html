@@ -26,8 +26,12 @@ progress{display:block;width:100%;margin-top:20px;accent-color:#ffc720}iframe{po
  }else bytes=new Uint8Array(await r.arrayBuffer())
  return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
  }
- const html=new TextDecoder().decode(await window.readPreview('view',true))
- const frame=document.createElement('iframe');frame.title='Франч Такси';frame.srcdoc=html
+ let html
+ if('DecompressionStream' in window){
+  const packed=await window.readPreview('light',true)
+  html=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ }else html=new TextDecoder().decode(await window.readPreview('view',true))
+ const frame=document.createElement('iframe');frame.title='Франч Такси';frame.src=URL.createObjectURL(new Blob([html],{type:'text/html;charset=UTF-8'}))
  document.body.replaceChildren(frame)
  }catch(e){note.textContent='Не удалось открыть макет. Проверьте ссылку и подключение к интернету. Попробуйте открыть ссылку в Chrome или Safari.';bar.remove();document.querySelector('button').hidden=false}
 })()
